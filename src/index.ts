@@ -11,7 +11,10 @@ const PORT = process.env.PORT ?? 3000;
 // CORS: deja que la web de React llame a la API
 const CORS_ORIGIN = process.env.CORS_ORIGIN ?? "http://localhost:5173";
 app.use((req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", CORS_ORIGIN);
+  // Excepción: el health es público y no da datos, así que cualquier web puede leerlo
+  // (el portfolio lo usa para mostrar si la API está en línea)
+  const esHealth = req.path === "/api/health";
+  res.setHeader("Access-Control-Allow-Origin", esHealth ? "*" : CORS_ORIGIN);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") {
