@@ -3,9 +3,9 @@
 # Revisa el código cada vez que subes cambios a main
 # y cada vez que abres (o actualizas) una pull request a main.
 #
-# Hace dos comprobaciones:
+# Hace estas comprobaciones:
 #   1. htmlhint -> revisa los ficheros .html
-#   2. lint     -> revisa el código JavaScript / TypeScript
+#   2. lint     -> revisa el código, lo compila y ejecuta las pruebas
 #
 # Dónde va este fichero:  .github/workflows/ci.yml
 # ============================================================
@@ -73,17 +73,15 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # 5. BUILD (opcional). Compila el proyecto para comprobar que no hay
+      # 5. BUILD. Compila el proyecto (tsc) para comprobar que no hay
       #    errores de TypeScript.
-      #    Si tu proyecto es TypeScript (React con TS, Express con TS o NestJS),
-      #    quita el # de las dos líneas de abajo.
-      # - name: Build
-      #   run: npm run build
+      - name: Build
+        run: npm run build
 
-      # 6. TESTS (todavía NO se usan en este CI mínimo).
-      #    Cuando demos testing, quita el # de las dos líneas de abajo.
-      #    React -> Vitest  |  NestJS -> Jest. En los dos casos es "npm test".
-      #    (Vitest no se queda esperando: en GitHub detecta que está en un CI
+      # 6. TESTS. Ejecuta las pruebas del proyecto.
+      #    (Aquí las pruebas usan node:test con tsx; en React sería Vitest
+      #    y en NestJS, Jest. En los tres casos el comando es "npm test".
+      #    Vitest no se queda esperando: en GitHub detecta que está en un CI
       #    y pasa los tests una sola vez.)
-      # - name: Tests
-      #   run: npm test
+      - name: Tests
+        run: npm test
