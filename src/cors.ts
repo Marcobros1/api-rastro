@@ -4,10 +4,10 @@ import type { NextFunction, Request, Response } from "express";
 const PORTFOLIO_ORIGIN = "https://marcobros1.github.io";
 
 // CORS_ORIGIN admite varios orígenes separados por comas; sin valor o vacío, el de desarrollo local
-function allowedOrigins(originSource: string | undefined): Set<string> {
+function allowedOrigins(originSource: string | undefined): string[] {
   const configured = originSource?.trim() || "http://localhost:5173";
   const origins = configured.split(",").map((origin) => origin.trim()).filter((origin) => origin !== "");
-  return new Set([...origins, PORTFOLIO_ORIGIN]);
+  return [...origins, PORTFOLIO_ORIGIN];
 }
 
 export function cors(originSource: string | undefined) {
@@ -18,8 +18,9 @@ export function cors(originSource: string | undefined) {
     res.setHeader("Vary", "Origin");
 
     const origin = req.headers.origin;
-    if (origin !== undefined && allowed.has(origin)) {
-      res.setHeader("Access-Control-Allow-Origin", origin);
+    const allowedOrigin = allowed.find((candidate) => candidate === origin);
+    if (allowedOrigin !== undefined) {
+      res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
     }
 
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE");
