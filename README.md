@@ -85,7 +85,9 @@ curl -X POST http://localhost:3000/api/offers \
 
 ```
 src/
-  index.ts          Servidor, rutas base y manejo de errores
+  index.ts          Arranque: conecta a MongoDB y escucha
+  app.ts            Aplicación Express: rutas base y manejo de errores
+  cors.ts           Orígenes que pueden llamar a la API
   db.ts             Conexión a MongoDB y colecciones
   types.ts          Modelo de los documentos
   routes/

@@ -1,81 +1,21 @@
-import express from "express";
-import type { NextFunction, Request, Response } from "express";
-import { cors } from "./cors";
-import { connectDb, getDb, listingsCollection } from "./db";
-import listingsRouter from "./routes/listings";
-import offersRouter from "./routes/offers";
-import { ObjectId } from "mongodb";
+import { app } from "./app";
+import { connectDb } from "./db";
 
-const app = express();
 const PORT = process.env.PORT ?? 3000;
-
-// CORS: deja que el portafolio y la web de Rastro llamen a la API
-app.use(cors(process.env.CORS_ORIGIN));
-
-// 1. Registrar cada petición en la terminal
-app.use((req, _res, next) => {
-  console.log(`${req.method} ${req.url}`);
-  next();
-});
-
-// 2. Leer bodies JSON (antes de las rutas, para que los routers también lo reciban)
-app.use(express.json());
-
-// 3. Rutas
-app.use("/api/listings", listingsRouter);
-app.use("/api/offers", offersRouter);
-
-app.get("/api/health", async (_req, res) => {
-  await getDb().command({ ping: 1 }); // pregunta a MongoDB "¿estás ahí?"
-  res.json({ status: "ok", db: getDb().databaseName });
-});
-
-app.get("/api/listings/:id", async (req, res) => {
-  const { id } = req.params;
-
-  if (!ObjectId.isValid(id)) {
-    res.status(400).json({ error: "El id del anuncio no es válido" });
-    return;
-  }
-
-  const listing = await listingsCollection().findOneAndUpdate(
-    { _id: new ObjectId(id) },
-    { $inc: { views: 1 } },
-    { returnDocument: "after" }
-  );
-
-  if (!listing) {
-    res.status(404).json({ error: "Anuncio no encontrado" });
-    return;
-  }
-
-  res.json(listing);
-});
-
-// (aquí irán los routers de las próximas partes)
-
-// 4. Ninguna ruta ha respondido: 404
-app.use((req, res) => {
-  res.status(404).json({ error: `No existe la ruta ${req.method} ${req.url}` });
-});
-
-// 5. Ha ocurrido un error: respuesta JSON sin detalles internos
-app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof SyntaxError) {
-    res.status(400).json({ error: "El body no es un JSON válido" });
-    return;
-  }
-
-  console.error(err);
-  res.status(500).json({ error: "Error interno del servidor" });
-});
 
 async function start() {
   await connectDb();
 
-  app.listen(PORT, () => {
-    console.log(`Servidor escuchando en http://localhost:${PORT}`);
+  // Express pasa al callback el error de escuchar (p. ej. puerto ocupado): se recoge abajo
+  await new Promise<void>((resolve, reject) => {
+    app.listen(PORT, (error) => (error ? reject(error) : resolve()));
   });
+  console.log(`Servidor escuchando en http://localhost:${PORT}`);
 }
 
-start();
+start().catch((error: unknown) => {
+  // Solo el motivo: el error completo es muy largo para leerlo en el registro
+  const reason = error instanceof Error ? error.message : String(error);
+  console.error(`No se pudo arrancar el servidor: ${reason}`);
+  process.exit(1);
+});

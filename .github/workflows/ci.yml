@@ -36,17 +36,24 @@ jobs:
       - name: Descargar el código
         uses: actions/checkout@v7
 
-      # 2. Instala Node.js (para poder usar npx)
+      # 2. Instala Node.js y guarda las dependencias en caché
       - name: Preparar Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
 
-      # 3. Revisa todos los .html del proyecto con las reglas de .htmlhint
+      # 3. Instala las dependencias EXACTAS de package-lock.json
+      #    --ignore-scripts: instalar un paquete no ejecuta su código
+      - name: Instalar dependencias
+        run: npm ci --ignore-scripts
+
+      # 4. Revisa todos los .html del proyecto con las reglas de .htmlhint
       #    No revisa node_modules, dist, build ni coverage.
       #    Si el proyecto no tiene .html (una API), dice "Scanned 0 files" y pasa.
+      #    --no-install: usa el htmlhint instalado, sin descargar nada
       - name: Revisar el HTML con HTMLHint
-        run: npx --yes htmlhint@1 "**/*.html" --ignore "dist/**,build/**,coverage/**"
+        run: npx --no-install htmlhint "**/*.html" --ignore "dist/**,build/**,coverage/**"
 
   # ---------- Check 2: lint ----------
   lint:
@@ -65,8 +72,9 @@ jobs:
 
       # 3. Instala las dependencias EXACTAS de package-lock.json
       #    (por eso package-lock.json tiene que estar subido al repositorio)
+      #    --ignore-scripts: instalar un paquete no ejecuta su código
       - name: Instalar dependencias
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # 4. Ejecuta el script "lint" de tu package.json
       #    React -> oxlint   |   Express y NestJS -> ESLint
