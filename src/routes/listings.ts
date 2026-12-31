@@ -28,7 +28,7 @@ router.get("/", async (req, res) => {
 
   if (req.query.maxPrice !== undefined) {
     const raw = req.query.maxPrice;
-    const maxPrice = typeof raw === "string" ? Number(raw) : NaN;
+    const maxPrice = typeof raw === "string" ? Number(raw) : Number.NaN;
 
     if (typeof raw !== "string" || raw.trim() === "" || Number.isNaN(maxPrice)) {
       res.status(400).json({ error: "maxPrice debe ser un número" });
